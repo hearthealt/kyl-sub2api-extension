@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Kyl SUB2API OAuth Auto Flow",
+  "version": "1.0.0",
+  "description": "Pick a Kyl account, run OpenAI OAuth through SUB2API, and create the OAuth account.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs",
+    "webNavigation",
+    "windows",
+    "cookies",
+    "browsingData",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Kyl SUB2API OAuth"
+  }
+}

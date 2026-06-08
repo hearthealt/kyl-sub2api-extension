@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kyl SUB2API OAuth</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-text">
+        <div class="brand-label">Kyl SUB2API</div>
+        <h1>OAuth 自动流程</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="clearState" class="icon-btn danger" type="button" title="清空状态" aria-label="清空状态">⌫</button>
+      <button id="clearLogs" class="icon-btn" type="button" title="清空日志" aria-label="清空日志">✕</button>
+      <button id="refresh" class="icon-btn" type="button" title="刷新" aria-label="刷新">⟳</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="侧边栏页面">
+    <button class="tab-btn active" type="button" data-tab-target="run"><span>运行</span></button>
+    <button class="tab-btn" type="button" data-tab-target="settings"><span>配置</span></button>
+    <button class="tab-btn" type="button" data-tab-target="logs"><span>日志</span></button>
+  </nav>
+
+  <main class="panel-pages">
+    <!-- ===== 运行 ===== -->
+    <section class="tab-page active" data-tab-page="run">
+      <div class="card">
+        <div class="card-head">
+          <h2>运行</h2>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="runCount">运行次数</label>
+            <input id="runCount" type="number" min="1" max="999" step="1" value="1">
+          </div>
+          <div class="action-grid">
+            <button id="startFlow" class="btn primary block" type="button">开始</button>
+            <button id="cleanChatgpt" class="btn block" type="button">清理 ChatGPT</button>
+            <button id="openInvite" class="btn block" type="button">打开 Kyl</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>当前状态</h2>
+          <button id="copyCallback" class="btn small ghost" type="button">复制 Callback</button>
+        </div>
+        <div class="card-body flush">
+          <div id="state" class="state-grid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>完成结果</h2>
+        </div>
+        <div class="card-body flush">
+          <table class="data-table result-table">
+            <thead>
+              <tr>
+                <th>轮次</th>
+                <th>邮箱</th>
+                <th>账号</th>
+                <th>耗时</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>步骤</h2>
+        </div>
+        <div class="card-body flush">
+          <table class="data-table steps-table">
+            <tbody id="steps"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 配置 ===== -->
+    <section class="tab-page" data-tab-page="settings">
+      <div class="card">
+        <div class="card-head">
+          <h2>SUB2API 配置</h2>
+          <button id="saveSettings" class="btn small primary" type="button">保存</button>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="offerDomain">入口后缀</label>
+            <input id="offerDomain" autocomplete="off" spellcheck="false" placeholder="例如 samaagi.edu.kyl23333.xyz；留空随机">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sub2apiUrl">地址</label>
+            <input id="sub2apiUrl" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sub2apiApiKey">API Key</label>
+            <input id="sub2apiApiKey" type="password" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="field-label" for="models">模型</label>
+            <textarea id="models" spellcheck="false"></textarea>
+          </div>
+          <div class="field-pair">
+            <div class="field">
+              <label class="field-label" for="concurrency">并发</label>
+              <input id="concurrency" type="number" min="0" step="1">
+            </div>
+            <div class="field">
+              <label class="field-label" for="priority">优先级</label>
+              <input id="priority" type="number" min="0" step="1">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="groupIds">分组 ID</label>
+            <input id="groupIds" autocomplete="off" spellcheck="false" placeholder="例如 1,2,3；留空则 openai-default">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>分组</h2>
+          <button id="refreshGroups" class="btn small ghost" type="button">刷新分组</button>
+        </div>
+        <div class="card-body flush">
+          <table class="data-table groups-table">
+            <thead>
+              <tr>
+                <th>选择</th>
+                <th>名称</th>
+                <th>ID</th>
+              </tr>
+            </thead>
+            <tbody id="groups"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 日志 ===== -->
+    <section class="tab-page log-section" data-tab-page="logs">
+      <div class="card log-card">
+        <div class="card-head">
+          <h2>日志</h2>
+          <div class="log-filters">
+            <label class="filter-label">
+              <input type="checkbox" id="filterInfo" checked>
+              <span class="filter-badge info">INFO</span>
+            </label>
+            <label class="filter-label">
+              <input type="checkbox" id="filterWarn" checked>
+              <span class="filter-badge warn">WARN</span>
+            </label>
+            <label class="filter-label">
+              <input type="checkbox" id="filterError" checked>
+              <span class="filter-badge error">ERROR</span>
+            </label>
+            <label class="filter-label">
+              <input type="checkbox" id="filterOk" checked>
+              <span class="filter-badge ok">OK</span>
+            </label>
+          </div>
+        </div>
+        <table class="log-table">
+          <tbody id="logs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

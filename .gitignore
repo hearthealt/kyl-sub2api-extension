@@ -1,0 +1,29 @@
+.DS_Store
+Thumbs.db
+
+# Editor and OS metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Dependency and build outputs
+node_modules/
+dist/
+build/
+coverage/
+*.zip
+*.crx
+*.pem
+
+# Local environment/configuration files
+.env
+.env.*
+!.env.example
